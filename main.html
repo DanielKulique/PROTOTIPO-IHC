@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protótipo - Sistema de Biblioteca</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Link para a biblioteca de ícones -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .modal-overlay {
+            display: none;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .daltonism-mode {
+            filter: contrast(175%) grayscale(30%);
+        }
+        .accessibility-toast {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    
+        #libras-widget {
+            z-index: 1000;
+        }
+
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Tela de Login -->
+    <div id="login-page" class="page active">
+        <div class="flex items-center justify-center min-h-screen bg-gray-100 px-4">
+            <div class="w-full max-w-md p-6 sm:p-8 space-y-8 bg-white rounded-lg shadow-md">
+                <div class="text-center">
+                    <h1 class="text-4xl font-bold text-gray-800">Biblioteca</h1>
+                    <p class="mt-2 text-gray-600">Bem-vindo(a) ao sistema</p>
+                </div>
+                <div class="space-y-6">
+                    <div>
+                        <label for="usuario-login" class="text-sm font-medium text-gray-700">Usuário (código ou e-mail)</label>
+                        <input type="text" id="usuario-login" class="w-full px-4 py-2 mt-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="seu.email@exemplo.com">
+                    </div>
+                    <div>
+                        <label for="senha-login" class="text-sm font-medium text-gray-700">Senha</label>
+                        <input type="password" id="senha-login" class="w-full px-4 py-2 mt-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••••••">
+                        <div class="text-[12px] mt-2 text-right">
+                            <a href="#" onclick="showPage('recuperar-senha-page'); return false;" class="font-medium text-blue-600 hover:underline">Esqueceu a senha?</a>
+                        </div>
+                    </div>
+                    <div>
+                        <button onclick="login()" class="w-full px-4 py-3 font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300">
+                            Entrar
+                        </button>
+                    </div>
+                </div>
+                <div class="text-center mt-6">
+                    <a href="#" onclick="showPage('novo-associado-page')" class="text-sm text-blue-600 hover:underline">Sou associado novo</a>
+                </div>
+                 <div class="text-center mt-4">
+                    <button onclick="showPage('login-bibliotecario-page')" class="text-sm text-gray-600 hover:underline">Acesso Bibliotecário</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+     <!-- Tela de Login Bibliotecário -->
+    <div id="login-bibliotecario-page" class="page">
+        <div class="flex items-center justify-center min-h-screen bg-gray-100 px-4">
+            <div class="w-full max-w-md p-6 sm:p-8 space-y-6 bg-white rounded-lg shadow-md">
+                <div class="text-center">
+                    <h1 class="text-3xl font-bold text-gray-800">Login Bibliotecário</h1>
+                    <p class="mt-2 text-gray-600">Insira suas credenciais para acessar o painel</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label for="bibliotecario" class="text-sm font-medium text-gray-700">Usuário</label>
+                        <input type="text" id="bibliotecario" class="w-full px-4 py-2 mt-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Seu usuário">
+                    </div>
+                    <div>
+                        <label for="senha-bibliotecario" class="text-sm font-medium text-gray-700">Senha</label>
+                        <input type="password" id="senha-bibliotecario" class="w-full px-4 py-2 mt-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••••••">
+                    </div>
+                    <div>
+                        <button onclick="loginBibliotecario()" class="w-full px-4 py-3 font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors duration-300">
+                            Entrar
+                        </button>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button onclick="showPage('login-page')" class="text-sm text-gray-600 hover:underline">Voltar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Recuperação de Senha -->
+    <div id="recuperar-senha-page" class="page">
+        <div class="flex items-center justify-center min-h-screen bg-gray-100 px-4">
+            <div class="w-full max-w-md p-6 sm:p-8 space-y-6 bg-white rounded-lg shadow-md">
+                <div class="text-center space-y-4">
+                    <h1 class="text-2xl font-bold text-gray-800">Recuperar Senha</h1>
+                    <p class="text-sm text-gray-600">
+                        Insira seu número de usuário ou e-mail para enviarmos um link de recuperação da sua conta.
+                    </p>
+                    <input type="text" id="usuario-recuperacao" placeholder="Número de usuário ou e-mail" class="w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <button onclick="password_rec()" class="w-full px-4 py-3 font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors duration-300">
+                    Enviar
+                    </button>
+                </div>
+                <div class="text-center mt-4">
+                    <button onclick="showPage('login-page')" class="text-sm text-gray-600 hover:underline">Voltar ao Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela: Novo Associado -->
+    <div id="novo-associado-page" class="page">
+        <div class="flex items-center justify-center min-h-screen bg-gray-100 px-4">
+            <div class="w-full max-w-md p-6 sm:p-8 space-y-6 bg-white rounded-lg shadow-md">
+                <div class="text-center">
+                    <h1 class="text-2xl font-bold text-gray-800">Novo Associado</h1>
+                    <p class="text-sm text-gray-600">Preencha os dados abaixo para se cadastrar.</p>
+                </div>
+                <div class="space-y-4">
+                    <input type="text" id="nome" placeholder="Nome completo" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="email" id="email" placeholder="E-mail" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="telefone" placeholder="Telefone" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="endereco" placeholder="Endereço" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button onclick="cadastrar_associado()" class="w-full px-4 py-3 font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700">
+                        Cadastrar
+                    </button>
+
+                    <div class="relative flex py-2 items-center">
+                        <div class="flex-grow border-t border-gray-300"></div>
+                        <span class="flex-shrink mx-4 text-gray-400 text-sm">OU</span>
+                        <div class="flex-grow border-t border-gray-300"></div>
+                    </div>
+
+                    <div class="flex justify-center space-x-4">
+                        <button class="flex items-center justify-center w-12 h-12 border-2 border-gray-300 rounded-full hover:bg-gray-100 transition-colors">
+                            <i class="bi bi-google text-xl"></i>
+                        </button>
+                        <button class="flex items-center justify-center w-12 h-12 border-2 border-gray-300 rounded-full hover:bg-gray-100 transition-colors">
+                            <i class="bi bi-facebook text-xl text-blue-600"></i>
+                        </button>
+                        <button class="flex items-center justify-center w-12 h-12 border-2 border-gray-300 rounded-full hover:bg-gray-100 transition-colors">
+                            <i class="bi bi-linkedin text-xl text-blue-800"></i>
+                        </button>
+                    </div>
+
+                    <button onclick="showPage('login-page')" class="w-full px-4 py-3 font-semibold text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
+                        Voltar ao Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela: Menu do Associado -->
+    <div id="menu-associado-page" class="page">
+        <div class="min-h-screen bg-gray-50">
+            <header class="bg-white shadow-sm">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">Menu do Associado</h1>
+                    <button onclick="showPage('login-page')" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 transition-colors">Sair</button>
+                </div>
+            </header>
+            <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Card Consultar Acervo -->
+                    <div onclick="showPage('consulta-acervo-page')" class="p-6 text-white bg-blue-600 rounded-lg shadow-lg cursor-pointer hover:bg-blue-700 transition-transform transform hover:-translate-y-1">
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-search text-3xl"></i>
+                            <h2 class="text-xl font-bold">Consultar Acervo</h2>
+                        </div>
+                        <p class="mt-2">Pesquise livros e revistas disponíveis.</p>
+                    </div>
+                    <!-- Card Meus Empréstimos -->
+                    <div onclick="showPage('meus-emprestimos-page')" class="p-6 text-white bg-green-600 rounded-lg shadow-lg cursor-pointer hover:bg-green-700 transition-transform transform hover:-translate-y-1">
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-journal-check text-3xl"></i>
+                            <h2 class="text-xl font-bold">Meus Empréstimos</h2>
+                        </div>
+                        <p class="mt-2">Veja os itens em seu nome e datas de devolução.</p>
+                    </div>
+                    <!-- Card Histórico -->
+                    <div onclick="showPage('historico-page')" class="p-6 text-white bg-orange-500 rounded-lg shadow-lg cursor-pointer hover:bg-orange-600 transition-transform transform hover:-translate-y-1">
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-clock-history text-3xl"></i>
+                            <h2 class="text-xl font-bold">Histórico</h2>
+                        </div>
+                        <p class="mt-2">Consulte todos os empréstimos já realizados.</p>
+                    </div>
+                    <!-- Card Multas -->
+                    <div onclick="showPage('multas-page')" class="p-6 text-white bg-red-500 rounded-lg shadow-lg cursor-pointer hover:bg-red-600 transition-transform transform hover:-translate-y-1">
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-exclamation-triangle-fill text-3xl"></i>
+                            <h2 class="text-xl font-bold">Multas Pendentes</h2>
+                        </div>
+                        <p class="mt-2">Verifique e pague suas multas.</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Tela: Consulta de Acervo -->
+    <div id="consulta-acervo-page" class="page">
+        <div class="min-h-screen bg-gray-50">
+            <header class="bg-white shadow-sm">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
+                    <button onclick="showPage('menu-associado-page')" class="mr-4 px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">&larr; Voltar</button>
+                    <h1 class="text-2xl font-bold text-gray-800">Consulta de Acervo</h1>
+                </div>
+            </header>
+            <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+                <div class="mb-6">
+                    <input type="text" class="w-full p-3 border border-gray-300 rounded-md" placeholder="Buscar por título, autor, ISBN, palavra-chave...">
+                </div>
+                <div class="space-y-4">
+                    <!-- Item de resultado 1 -->
+                    <div class="p-4 bg-white border border-green-200 rounded-lg shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                        <div>
+                            <h3 class="text-lg font-bold">Engenharia de Software</h3>
+                            <p class="text-sm text-gray-600">Autor: Ian Sommerville | <span class="font-semibold text-green-600">Disponível</span></p>
+                        </div>
+                        <button class="mt-2 sm:mt-0 w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">Solicitar Empréstimo</button>
+                    </div>
+                    <!-- Item de resultado 2 -->
+                    <div class="p-4 bg-white border border-red-200 rounded-lg shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                        <div>
+                            <h3 class="text-lg font-bold">Sistemas Operacionais Modernos</h3>
+                            <p class="text-sm text-gray-600">Autor: Andrew S. Tanenbaum | <span class="font-semibold text-red-600">Indisponível</span></p>
+                        </div>
+                        <button class="mt-2 sm:mt-0 w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-gray-500 rounded-md hover:bg-gray-600">Entrar na Lista de Espera</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Tela: Meus Empréstimos -->
+    <div id="meus-emprestimos-page" class="page">
+         <div class="min-h-screen bg-gray-50">
+            <header class="bg-white shadow-sm">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
+                    <button onclick="showPage('menu-associado-page')" class="mr-4 px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">&larr; Voltar</button>
+                    <h1 class="text-2xl font-bold text-gray-800">Meus Empréstimos</h1>
+                </div>
+            </header>
+            <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+                <div class="space-y-4">
+                    <!-- Empréstimo 1 -->
+                    <div class="p-4 bg-white border-l-4 border-green-500 rounded-lg shadow-sm">
+                        <h3 class="font-bold">Engenharia de Software (Exemplar #3)</h3>
+                        <p class="text-sm text-gray-600">Data de Retirada: 20/09/2025</p>
+                        <p class="text-sm text-gray-600">Devolução Prevista: 30/09/2025</p>
+                        <p class="mt-2 text-sm font-semibold text-green-700">Status: Normal</p>
+                    </div>
+                     <!-- Empréstimo 2 -->
+                    <div class="p-4 bg-white border-l-4 border-red-500 rounded-lg shadow-sm">
+                        <h3 class="font-bold">Código Limpo (Exemplar #1)</h3>
+                        <p class="text-sm text-gray-600">Data de Retirada: 01/09/2025</p>
+                        <p class="text-sm text-gray-600">Devolução Prevista: 11/09/2025</p>
+                        <p class="mt-2 text-sm font-semibold text-red-700">Status: Atrasado (Multa pendente)</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Tela: Histórico de Empréstimos -->
+    <div id="historico-page" class="page">
+        <div class="min-h-screen bg-gray-50">
+           <header class="bg-white shadow-sm">
+               <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
+                   <button onclick="showPage('menu-associado-page')" class="mr-4 px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">&larr; Voltar</button>
+                   <h1 class="text-2xl font-bold text-gray-800">Histórico de Empréstimos</h1>
+               </div>
+           </header>
+           <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+               <div class="space-y-4">
+                   <div class="p-4 bg-white border-l-4 border-gray-400 rounded-lg shadow-sm">
+                       <h3 class="font-bold">O Hobbit (Exemplar #7)</h3>
+                       <p class="text-sm text-gray-600">Data de Retirada: 15/07/2025</p>
+                       <p class="text-sm text-gray-600">Data de Devolução: 25/07/2025</p>
+                       <p class="mt-2 text-sm font-semibold text-gray-700">Status: Devolvido</p>
+                   </div>
+               </div>
+           </main>
+       </div>
+   </div>
+
+    <!-- Tela: Multas Pendentes -->
+    <div id="multas-page" class="page">
+        <div class="min-h-screen bg-gray-50">
+           <header class="bg-white shadow-sm">
+               <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
+                   <button onclick="showPage('menu-associado-page')" class="mr-4 px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">&larr; Voltar</button>
+                   <h1 class="text-2xl font-bold text-gray-800">Multas Pendentes</h1>
+               </div>
+           </header>
+           <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+               <div class="space-y-4">
+                   <div class="p-4 bg-white border-l-4 border-red-500 rounded-lg shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                       <div>
+                           <h3 class="font-bold">Código Limpo (Exemplar #1)</h3>
+                           <p class="text-sm text-gray-600">Devolução prevista para 11/09/2025</p>
+                           <p class="mt-1 text-lg font-bold text-red-700">Valor da Multa: R$ 12,50</p>
+                       </div>
+                       <button class="mt-2 sm:mt-0 w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700">Pagar Multa</button>
+                   </div>
+               </div>
+           </main>
+       </div>
+   </div>
+
+    <!-- Telas do Bibliotecário -->
+
+    <!-- Tela: Menu do Bibliotecário -->
+    <div id="menu-bibliotecario-page" class="page">
+        <div class="min-h-screen bg-gray-50">
+            <header class="bg-white shadow-sm">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">Painel do Bibliotecário</h1>
+                    <button onclick="showPage('login-page')" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 transition-colors">Sair</button>
+                </div>
+            </header>
+            <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div onclick="showPage('gerenciar-emprestimos-page')" class="p-6 bg-purple-600 text-white rounded-lg shadow-lg cursor-pointer hover:bg-purple-700 transition-transform transform hover:-translate-y-1">
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-arrow-repeat text-3xl"></i>
+                            <h2 class="text-xl font-bold">Gerenciar Empréstimos</h2>
+                        </div>
+                        <p class="mt-2">Registrar devoluções e calcular multas.</p>
+                    </div>
+                    <div onclick="showPage('cadastro-livro-page')" class="p-6 bg-teal-600 text-white rounded-lg shadow-lg cursor-pointer hover:bg-teal-700 transition-transform transform hover:-translate-y-1">
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-journal-plus text-3xl"></i>
+                            <h2 class="text-xl font-bold">Cadastrar Item</h2>
+                        </div>
+                        <p class="mt-2">Adicionar novos livros e revistas.</p>
+                    </div>
+                    <div onclick="showPage('cadastro-associado-page')" class="p-6 bg-indigo-600 text-white rounded-lg shadow-lg cursor-pointer hover:bg-indigo-700 transition-transform transform hover:-translate-y-1">
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-person-plus-fill text-3xl"></i>
+                            <h2 class="text-xl font-bold">Cadastrar Associado</h2>
+                        </div>
+                        <p class="mt-2">Adicionar novos membros à biblioteca.</p>
+                    </div>
+                     <div onclick="showPage('lista-espera-page')" class="p-6 bg-gray-600 text-white rounded-lg shadow-lg cursor-pointer hover:bg-gray-700 transition-transform transform hover:-translate-y-1">
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-card-list text-3xl"></i>
+                            <h2 class="text-xl font-bold">Lista de Espera</h2>
+                        </div>
+                        <p class="mt-2">Verificar e atender solicitações.</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Tela: Gerenciar Empréstimos -->
+    <div id="gerenciar-emprestimos-page" class="page">
+        <div class="min-h-screen bg-gray-50">
+             <header class="bg-white shadow-sm">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
+                    <button onclick="showPage('menu-bibliotecario-page')" class="mr-4 px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">&larr; Voltar</button>
+                    <h1 class="text-2xl font-bold text-gray-800">Gerenciar Empréstimos</h1>
+                </div>
+            </header>
+            <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+                 <input type="text" class="w-full p-3 mb-6 border border-gray-300 rounded-md" placeholder="Buscar associado por código ou nome...">
+                 <div class="p-4 bg-white rounded-lg shadow-sm">
+                     <h3 class="font-bold">Associado: João da Silva (Cód: 123)</h3>
+                     <div class="mt-4 space-y-3">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2 bg-gray-50 rounded">
+                            <p>Código Limpo (Exemplar #1) - <span class="font-bold text-red-600">Atrasado</span></p>
+                            <button onclick="handleDevolucaoAtraso()" class="mt-2 sm:mt-0 px-3 py-1 text-sm text-white bg-blue-600 rounded hover:bg-blue-700">Registrar Devolução</button>
+                        </div>
+                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-2 bg-gray-50 rounded">
+                            <p>Engenharia de Software (Exemplar #3) - <span class="font-bold text-green-600">No prazo</span></p>
+                            <button class="mt-2 sm:mt-0 px-3 py-1 text-sm text-white bg-blue-600 rounded hover:bg-blue-700">Registrar Devolução</button>
+                        </div>
+                     </div>
+                 </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Tela: Cadastro Associado (Bibliotecário) -->
+    <div id="cadastro-associado-page" class="page">
+        <div class="min-h-screen bg-gray-50">
+            <header class="bg-white shadow-sm">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
+                    <button onclick="showPage('menu-bibliotecario-page')" class="mr-4 px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">&larr; Voltar</button>
+                    <h1 class="text-2xl font-bold text-gray-800">Cadastro de Associado</h1>
+                </div>
+            </header>
+            <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+                <div class="max-w-xl mx-auto bg-white p-8 rounded-lg shadow-md">
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-semibold">Novo Associado</h2>
+                        <input type="text" id="nome-bibliotecario" class="w-full p-2 border rounded" placeholder="Nome Completo">
+                        <input type="text" id="telefone-bibliotecario" class="w-full p-2 border rounded" placeholder="Telefone">
+                        <input type="email" id="email-bibliotecario" class="w-full p-2 border rounded" placeholder="E-mail">
+                        <input type="text" id="endereco-bibliotecario" class="w-full p-2 border rounded" placeholder="Endereço">
+                        <button onclick="salvarAssociado()" class="w-full py-3 text-white bg-blue-600 rounded-md hover:bg-blue-700">
+                            Salvar Associado
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Tela: Gerenciar Lista de Espera -->
+    <div id="lista-espera-page" class="page">
+        <div class="min-h-screen bg-gray-50">
+            <header class="bg-white shadow-sm">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
+                    <button onclick="showPage('menu-bibliotecario-page')" class="mr-4 px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">&larr; Voltar</button>
+                    <h1 class="text-2xl font-bold text-gray-800">Gerenciar Lista de Espera</h1>
+                </div>
+            </header>
+            <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+                <div class="space-y-4">
+                    <div class="p-4 bg-white rounded-lg shadow-sm">
+                        <h3 class="font-bold text-lg">Sistemas Operacionais Modernos</h3>
+                        <ol class="list-decimal list-inside mt-2 text-sm text-gray-700">
+                            <li>Maria Souza (Cód: 456)</li>
+                            <li>Pedro Almeida (Cód: 789)</li>
+                        </ol>
+                        <button onclick="notificarProximoFila()" class="mt-4 px-4 py-2 text-sm text-white bg-green-600 rounded hover:bg-green-700">Notificar Próximo da Fila</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Tela: Cadastro Livro/Revista -->
+    <div id="cadastro-livro-page" class="page">
+        <div class="min-h-screen bg-gray-50">
+            <header class="bg-white shadow-sm">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
+                    <button onclick="showPage('menu-bibliotecario-page')" class="mr-4 px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">&larr; Voltar</button>
+                    <h1 class="text-2xl font-bold text-gray-800">Cadastro de Item</h1>
+                </div>
+            </header>
+            <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+                <div class="max-w-xl mx-auto bg-white p-8 rounded-lg shadow-md">
+                    <div class="space-y-4">
+                        <input type="text" id="titulo-item" class="w-full p-2 border rounded" placeholder="Título">
+                        <input type="text" id="autores-item" class="w-full p-2 border rounded" placeholder="Autor(es)">
+                        <input type="text" id="editora-item" class="w-full p-2 border rounded" placeholder="Editora">
+                        <input type="text" id="isbn-item" class="w-full p-2 border rounded" placeholder="ISBN">
+                        <input type="text" id="palavras-chave-item" class="w-full p-2 border rounded" placeholder="Palavras-chave (separadas por vírgula)">
+                        <input type="number" id="exemplares-item" class="w-full p-2 border rounded" placeholder="Nº de exemplares">
+                        <button onclick="salvarItem()" class="w-full py-3 text-white bg-blue-600 rounded-md hover:bg-blue-700">Salvar Item</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal de Multa -->
+    <div id="multa-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full">
+            <h2 class="text-2xl font-bold text-center text-red-600">Devolução com Atraso</h2>
+            <p class="text-center mt-4">A devolução deste item gerou uma multa por atraso.</p>
+            <p class="text-center text-4xl font-bold mt-2">R$ 12,50</p>
+            <div class="mt-6 flex flex-col space-y-2">
+                 <button onclick="closeModal('multa-modal')" class="w-full py-2 text-white bg-green-600 rounded-md hover:bg-green-700">Registrar Pagamento</button>
+                 <button onclick="closeModal('multa-modal')" class="w-full py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Verifique seu e-mail -->
+    <div id="email-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full text-center">
+            <h2 class="text-2xl font-bold text-blue-600">Verifique seu e-mail</h2>
+            <p class="mt-4 text-gray-700">Enviamos um link de recuperação de senha para sua conta.</p>
+            <div class="mt-6">
+                <button onclick="closeModal('email-modal')" class="w-full py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+     <!-- Modal: Cadastro realizado com sucesso (Para associado comum) -->
+    <div id="cadastro-sucesso-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full text-center">
+            <h2 class="text-2xl font-bold text-green-600">Cadastro realizado com sucesso!</h2>
+            <p class="mt-4 text-gray-700">O novo associado foi adicionado ao sistema.</p>
+            <div class="mt-6">
+                <button onclick="closeCadastroModal()" class="w-full py-2 text-white bg-green-600 rounded-md hover:bg-green-700">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Cadastro realizado com sucesso (Para bibliotecário) -->
+    <div id="cadastro-sucesso-bibliotecario-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full text-center">
+            <h2 class="text-2xl font-bold text-green-600">Cadastro realizado com sucesso!</h2>
+            <p class="mt-4 text-gray-700">O novo associado foi adicionado ao sistema.</p>
+            <div class="mt-6">
+                <button onclick="closeCadastroBibliotecarioModal()" class="w-full py-2 text-white bg-green-600 rounded-md hover:bg-green-700">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Item Salvo com Sucesso -->
+    <div id="item-salvo-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full text-center">
+            <h2 class="text-2xl font-bold text-green-600">Item Salvo!</h2>
+            <p class="mt-4 text-gray-700">O item foi cadastrado com sucesso no acervo.</p>
+            <div class="mt-6">
+                <button onclick="closeModal('item-salvo-modal')" class="w-full py-2 text-white bg-green-600 rounded-md hover:bg-green-700">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Notificação Enviada -->
+    <div id="notificacao-enviada-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full text-center">
+            <h2 class="text-2xl font-bold text-green-600">Notificação Enviada!</h2>
+            <p class="mt-4 text-gray-700">O próximo da fila foi notificado com sucesso.</p>
+            <div class="mt-6">
+                <button onclick="closeModal('notificacao-enviada-modal')" class="w-full py-2 text-white bg-green-600 rounded-md hover:bg-green-700">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Erro Campos Vazios -->
+    <div id="erro-campos-vazios-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full text-center">
+            <div class="text-red-500 text-4xl mb-4">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-red-600">Campos Obrigatórios</h2>
+            <p class="mt-4 text-gray-700">Por favor, preencha todos os campos obrigatórios.</p>
+            <div class="mt-6">
+                <button onclick="closeModal('erro-campos-vazios-modal')" class="w-full py-2 text-white bg-red-600 rounded-md hover:bg-red-700">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Erro Email Inválido -->
+    <div id="erro-email-invalido-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full text-center">
+            <div class="text-red-500 text-4xl mb-4">
+                <i class="bi bi-envelope-exclamation"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-red-600">E-mail Inválido</h2>
+            <p class="mt-4 text-gray-700">Por favor, insira um endereço de e-mail válido.</p>
+            <div class="mt-6">
+                <button onclick="closeModal('erro-email-invalido-modal')" class="w-full py-2 text-white bg-red-600 rounded-md hover:bg-red-700">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Erro Número Inválido -->
+    <div id="erro-numero-invalido-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full text-center">
+            <div class="text-red-500 text-4xl mb-4">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-red-600">Número Inválido</h2>
+            <p class="mt-4 text-gray-700">O número de exemplares deve ser maior que zero.</p>
+            <div class="mt-6">
+                <button onclick="closeModal('erro-numero-invalido-modal')" class="w-full py-2 text-white bg-red-600 rounded-md hover:bg-red-700">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==== ELEMENTOS DE ACESSIBILIDADE ==== -->
+
+    <!-- Menu Flutuante de Acessibilidade -->
+    <div class="fixed bottom-4 right-4 flex flex-col items-center gap-3">
+        
+        <button onclick="toggleLibras()" id="libras-button" class="w-14 h-14 bg-white rounded-full shadow-lg flex items-center justify-center text-blue-600 hover:bg-gray-100 transition-colors" aria-label="Ativar Libras" aria-pressed="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-sign-language" viewBox="0 0 16 16">
+                <path d="M8.5 4.466a.5.5 0 0 0 1 0V2.227a3.5 3.5 0 1 0-7 0v6.033l-1.2.24a.5.5 0 0 0 .2.98l1-.2V12a2 2 0 0 0 3.436 1.429l1.565-1.566a.5.5 0 0 0-.707-.707l-1.414 1.414A1 1 0 0 1 4.5 12V7.767l-1 .2a.5.5 0 0 0 .2.98l1.2-.24V2.227a2.5 2.5 0 1 1 5 0v2.239Zm-6 4.533V10a1 1 0 0 1 1.707.707l1.586 1.586a.5.5 0 0 0 .707-.707L5.5 10V8.999zm8.5-.1h.5a.5.5 0 0 0 .5-.5v-.5a.5.5 0 0 0-1 0v.5a.5.5 0 0 0 .5.5Zm-1.5-2.9v-.5a.5.5 0 0 0-1 0v.5a.5.5 0 0 0 1 0Zm2.5-.5a.5.5 0 0 0-.5.5v.5a.5.5 0 0 0 1 0v-.5a.5.5 0 0 0-.5-.5Z"/>
+                <path d="M9.5 5.5a.5.5 0 0 0-1 0v4.55a2.5 2.5 0 0 1-.5 4.95.5.5 0 0 0 0 1 3.5 3.5 0 0 0 .5-6.95V5.5Z"/>
+            </svg>
+        </button>
+
+        <button onclick="toggleDaltonism()" class="w-14 h-14 bg-white rounded-full shadow-lg flex items-center justify-center text-blue-600 hover:bg-gray-100 transition-colors" aria-label="Modo Daltonismo">
+            <i class="bi bi-eye-fill text-2xl"></i>
+        </button>
+        <button onclick="toggleAudio()" class="w-14 h-14 bg-white rounded-full shadow-lg flex items-center justify-center text-blue-600 hover:bg-gray-100 transition-colors" aria-label="Ativar Leitor de Tela">
+            <i class="bi bi-ear-fill text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- Janela de Libras (Simulação) -->
+    <div id="libras-widget" class="fixed bottom-24 right-4 w-64 h-48 bg-white rounded-lg shadow-2xl border-2 border-blue-500" style="display: none;">
+        <div class="bg-blue-500 text-white text-center py-1 font-bold flex justify-between items-center px-2">
+            <span>Intérprete de Libras</span>
+            <button onclick="toggleLibras()" class="text-white font-bold text-lg hover:text-gray-200">&times;</button>
+        </div>
+        <div class="p-4 flex items-center justify-center h-full">
+            <p class="text-gray-600 text-center">[Simulação da Janela de Libras]</p>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação do Leitor de Tela -->
+    <div id="audio-toast" class="hidden fixed top-5 right-5 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg accessibility-toast translate-x-full">
+        <p>Leitor de tela ativado!</p>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            const newPage = document.getElementById(pageId);
+            if (newPage) {
+                newPage.classList.add('active');
+            }
+        }
+        function login() {
+            const usuario = document.getElementById('usuario-login').value;
+            const senha = document.getElementById('senha-login').value;
+            
+            if(usuario.trim() === "" || senha.trim() === "") {
+                showModal('erro-campos-vazios-modal');
+                return;
+            }
+            showPage('menu-associado-page');
+        }
+
+        function loginBibliotecario() {
+            const usuario = document.getElementById('bibliotecario').value;
+            const senha = document.getElementById('senha-bibliotecario').value;
+            
+            if(usuario.trim() === "" || senha.trim() === "") {
+                showModal('erro-campos-vazios-modal');
+                return;
+            }
+            showPage('menu-bibliotecario-page');
+        }
+
+        function cadastrar_associado() {
+            const nome = document.getElementById('nome').value;
+            const email = document.getElementById('email').value;
+            const telefone = document.getElementById('telefone').value;
+            const endereco = document.getElementById('endereco').value;
+            
+            if(nome.trim() === "" || email.trim() === "" || telefone.trim() === "" || endereco.trim() === "") {
+                showModal('erro-campos-vazios-modal');
+                return;
+            }
+            
+            // Validação básica de email
+            if (!email.includes('@') || !email.includes('.')) {
+                showModal('erro-email-invalido-modal');
+                return;
+            }
+            
+            showModal('cadastro-sucesso-modal');
+        }
+
+        function salvarAssociado() {
+            const nome = document.getElementById('nome-bibliotecario').value;
+            const telefone = document.getElementById('telefone-bibliotecario').value;
+            const email = document.getElementById('email-bibliotecario').value;
+            const endereco = document.getElementById('endereco-bibliotecario').value;
+            
+            if(nome.trim() === "" || telefone.trim() === "" || email.trim() === "" || endereco.trim() === "") {
+                showModal('erro-campos-vazios-modal');
+                return;
+            }
+            
+            // Validação de email
+            if (!email.includes('@') || !email.includes('.')) {
+                showModal('erro-email-invalido-modal');
+                return;
+            }
+            
+            showModal('cadastro-sucesso-bibliotecario-modal');
+        }
+
+        function password_rec() {
+            const user = document.getElementById('usuario-recuperacao').value;
+            if(user.trim() === "") {
+                showModal('erro-campos-vazios-modal');
+                return;
+            }
+            showModal('email-modal');
+        }
+                
+        function salvarItem() {
+            const titulo = document.getElementById('titulo-item').value;
+            const autores = document.getElementById('autores-item').value;
+            const editora = document.getElementById('editora-item').value;
+            const isbn = document.getElementById('isbn-item').value;
+            const exemplares = document.getElementById('exemplares-item').value;
+
+            // Resetar estilos de erro
+            resetarErrosItem();
+
+            // Validar campos obrigatórios
+            if(titulo.trim() === "" || autores.trim() === "" || editora.trim() === "" || isbn.trim() === "" || exemplares.trim() === "") {
+                destacarCamposVaziosItem();
+                showModal('erro-campos-vazios-modal');
+                return;
+            }
+
+            showModal('item-salvo-modal');
+        }
+
+        function resetarErrosItem() {
+            const campos = ['titulo-item', 'autores-item', 'editora-item', 'isbn-item', 'exemplares-item'];
+            campos.forEach(id => {
+                const elemento = document.getElementById(id);
+                if(elemento) {
+                    elemento.classList.remove('border-red-500');
+                }
+            });
+        }
+
+        function destacarCamposVaziosItem() {
+            const campos = [
+                {id: 'titulo-item', valor: document.getElementById('titulo-item').value},
+                {id: 'autores-item', valor: document.getElementById('autores-item').value},
+                {id: 'editora-item', valor: document.getElementById('editora-item').value},
+                {id: 'isbn-item', valor: document.getElementById('isbn-item').value},
+                {id: 'exemplares-item', valor: document.getElementById('exemplares-item').value}
+            ];
+
+            campos.forEach(campo => {
+                if(campo.valor.trim() === "") {
+                    document.getElementById(campo.id).classList.add('border-red-500');
+                }
+            });
+        }
+
+        function notificarProximoFila() {
+            showModal('notificacao-enviada-modal');
+        }
+
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+        
+        // Fechar modal do associado comum (volta para login)
+        function closeCadastroModal() {
+            closeModal('cadastro-sucesso-modal');
+            showPage('login-page');
+        }
+
+        // Fechar modal do bibliotecário volta cadastro-associado-page
+        function closeCadastroBibliotecarioModal() {
+            closeModal('cadastro-sucesso-bibliotecario-modal');
+            showPage('cadastro-associado-page');
+        }
+
+        function handleDevolucaoAtraso() {
+            showModal('multa-modal');
+        }
+
+        // Funções de Acessibilidade
+        function toggleDaltonism() {
+            document.body.classList.toggle('daltonism-mode');
+        }
+
+        function toggleLibras() {
+            const widget = document.getElementById('libras-widget');
+            const currentDisplay = widget.style.display;
+            
+            if (currentDisplay === 'none' || currentDisplay === '') {
+                widget.style.display = 'block';
+            } else {
+                widget.style.display = 'none';
+            }
+        }
+
+        function toggleAudio() {
+            const toast = document.getElementById('audio-toast');
+            const isHidden = toast.classList.contains('hidden');
+            
+            if (isHidden) {
+                toast.classList.remove('hidden');
+                setTimeout(() => {
+                    toast.classList.remove('translate-x-full');
+                }, 10);
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        toast.classList.add('hidden');
+                    }, 300);
+                }, 3000);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('login-page');
+        });
+    </script>
+</body>
+</html>
